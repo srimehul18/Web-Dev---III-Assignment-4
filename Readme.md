@@ -66,7 +66,7 @@ secure-connect/
 ### 1. Clone the repository
 
 ```bash
-git clone <https://github.com/srimehul18/Web-Dev---III-Assignment-4.git>
+git clone https://github.com/srimehul18/Web-Dev---III-Assignment-4.git
 cd secure-connect
 ```
 
