@@ -54,7 +54,7 @@ secure-connect/
 │
 ├── utils/
 │   └── eventEmitter.js
-│
+├── screenshots/
 ├── .env
 ├── .gitignore
 ├── package.json
