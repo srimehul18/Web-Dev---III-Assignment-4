@@ -31,7 +31,7 @@ A secure backend application built using **Node.js, Express.js, MongoDB, JWT, an
 ## Project Structure
 
 ```text
-secure-connect/
+Web-Dev-III-Assignment-4/
 │
 ├── database/
 │   └── mongodb.js
