@@ -1,4 +1,5 @@
 import Note from '../models/Note.js'
+import eventEmitter from '../utils/eventEmitter.js'
 
 export const createNote = async (req, res) => {
     try {
@@ -15,6 +16,7 @@ export const createNote = async (req, res) => {
             content,
             user: req.user.id
         })
+        eventEmitter.emit('noteCreated', note)
 
         res.status(201).json({
             message: 'Note created successfully',
@@ -64,6 +66,7 @@ export const updateNote = async (req, res) => {
                 runValidators: true
             }
         )
+        eventEmitter.emit('noteUpdated', note)
 
         if (!note) {
             return res.status(404).json({
@@ -89,6 +92,7 @@ export const deleteNote = async (req, res) => {
             _id: req.params.id,
             user: req.user.id
         })
+        eventEmitter.emit('noteDeleted', note)
 
         if (!note) {
             return res.status(404).json({
