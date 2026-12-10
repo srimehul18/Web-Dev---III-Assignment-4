@@ -5,6 +5,7 @@ import { Server } from 'socket.io'
 import jwt from 'jsonwebtoken'
 
 import connectDB from './database/mongodb.js'
+import User from './models/User.js'
 import authRoutes from './routes/authRoutes.js'
 import noteRoutes from './routes/noteRoutes.js'
 import errorHandler from './middleware/errorHandler.js'
@@ -33,7 +34,6 @@ io.use((socket, next) => {
     const authToken = socket.handshake.auth?.token
     const headerToken = socket.handshake.headers.authorization
 
-    // Accept both raw JWT and Bearer JWT
     const token = authToken || (
         headerToken?.startsWith('Bearer ')
             ? headerToken.slice(7)
@@ -57,8 +57,17 @@ io.use((socket, next) => {
 })
 
 
-io.on('connection', (socket) => {
-    console.log(`User connected: ${socket.user.id}`)
+io.on('connection', async (socket) => {
+    const user = await User.findById(socket.user.id)
+
+    const username = user?.username || 'Unknown User'
+
+    console.log(`User connected: ${username}`)
+
+    // Join the general chat room
+    socket.join('general')
+
+    console.log(`${username} joined room general`)
 
     socket.on('chatMessage', (message) => {
         if (!message || typeof message.text !== 'string' || !message.text.trim()) {
@@ -66,19 +75,20 @@ io.on('connection', (socket) => {
         }
 
         const chatMessage = {
-            senderId: socket.user.id,
+            sender: username,
             text: message.text.trim(),
             createdAt: new Date()
         }
 
-        io.emit('newMessage', chatMessage)
+        console.log(`[general] ${username}: ${chatMessage.text}`)
+
+        io.to('general').emit('newMessage', chatMessage)
     })
 
     socket.on('disconnect', () => {
-        console.log(`User disconnected: ${socket.user.id}`)
+        console.log(`User disconnected: ${username}`)
     })
 })
-
 const port = process.env.PORT || 5000
 
 connectDB()
